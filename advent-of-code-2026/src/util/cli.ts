@@ -1,27 +1,66 @@
-import { relative } from "node:path";
+import { existsSync } from "node:fs";
+import { relative, resolve } from "node:path";
+import { formatDuration, timeIt } from "./time.ts";
 
-export type ProblemFn = (inputPath: string, verbose: boolean) => string;
+export type ProblemResult = string | number | bigint;
+export type ProblemFn = (inputPath: string, verbose: boolean) => ProblemResult;
 
-export type CliOptions = {
-  problem_1_input_path: string;
-  problem_1_sample_input_path: string;
+export type ProblemNumber = 1 | 2;
 
-  problem_2_input_path: string;
-  problem_2_sample_input_path: string;
+/** Either the solution function alone, or with input paths overriding the defaults. */
+export type ProblemConfig =
+  | ProblemFn
+  | {
+      fn: ProblemFn;
+      /** Real input path, relative to the solution dir. Default: `input.txt`. */
+      input?: string;
+      /** Sample input path, relative to the solution dir. Default: `input.pN.sample.txt`, falling back to `input.sample.txt`. */
+      sample?: string;
+    };
 
-  problem_1_fn?: ProblemFn;
-  problem_2_fn?: ProblemFn;
+export type Problems = Partial<Record<ProblemNumber, ProblemConfig>>;
+
+type Target = { problem: ProblemNumber; sample: boolean };
+
+type ParsedArgs = {
+  targets: Target[];
+  verbose: boolean;
+  help: boolean;
+  unknown: string[];
 };
 
-export const runCli = (options: CliOptions): void => {
-  const args = new Set(Bun.argv.slice(2));
+const TARGET_RE = /^([12])(s?)$/;
 
-  if (args.size === 0 || args.has("-h") || args.has("--help")) {
-    const cmd = `bun ${relative(process.cwd(), Bun.argv[1] ?? "solution.ts")}`;
+const parseArgs = (argv: string[]): ParsedArgs => {
+  const parsed: ParsedArgs = { targets: [], verbose: false, help: false, unknown: [] };
 
-    console.log(`Usage: ${cmd} [targets...] [options]
+  for (const arg of argv) {
+    if (arg === "-v" || arg === "--verbose") {
+      parsed.verbose = true;
+      continue;
+    }
 
-Targets:
+    if (arg === "-h" || arg === "--help") {
+      parsed.help = true;
+      continue;
+    }
+
+    const match = TARGET_RE.exec(arg);
+    if (match != null) {
+      parsed.targets.push({ problem: Number(match[1]) as ProblemNumber, sample: match[2] === "s" });
+      continue;
+    }
+
+    parsed.unknown.push(arg);
+  }
+
+  return parsed;
+};
+
+const printHelp = (cmd: string): void => {
+  console.log(`Usage: ${cmd} [targets...] [options]
+
+Targets (run in the order given):
   1     Run problem 1 on the real input
   1s    Run problem 1 on the sample input
   2     Run problem 2 on the real input
@@ -34,32 +73,62 @@ Options:
 Examples:
   ${cmd} 1s 1
   ${cmd} 2s -v`);
+};
+
+const resolveInputPath = (dir: string, problem: ProblemNumber, sample: boolean, config: ProblemConfig): string => {
+  const override = typeof config === "function" ? undefined : sample ? config.sample : config.input;
+  if (override != null) return resolve(dir, override);
+
+  if (!sample) return resolve(dir, "input.txt");
+
+  const perProblem = resolve(dir, `input.p${problem}.sample.txt`);
+  return existsSync(perProblem) ? perProblem : resolve(dir, "input.sample.txt");
+};
+
+const runTarget = (dir: string, target: Target, config: ProblemConfig, verbose: boolean): void => {
+  const label = `Problem ${target.problem}${target.sample ? " sample" : ""}`;
+  const fn = typeof config === "function" ? config : config.fn;
+  const inputPath = resolveInputPath(dir, target.problem, target.sample, config);
+
+  if (!existsSync(inputPath)) {
+    console.error(`${label}: input file not found: ${relative(process.cwd(), inputPath)}`);
+    process.exitCode = 1;
     return;
   }
 
-  const verbose = args.has("-v") || args.has("--verbose");
+  const { result, elapsedNs } = timeIt(() => fn(inputPath, verbose));
+  console.log(`${label} result is "${result}" (${formatDuration(elapsedNs)})`);
+};
 
-  if (options.problem_1_fn != null) {
-    if (args.has("1s")) {
-      const res = options.problem_1_fn(options.problem_1_sample_input_path, verbose);
-      console.log(`Problem 1 sample result is "${res}"`);
-    }
+/**
+ * Runs the solution's problems according to the command line arguments.
+ *
+ * @param dir The solution's directory, usually `import.meta.dir`. Input paths are resolved against it.
+ */
+export const runCli = (dir: string, problems: Problems): void => {
+  const cmd = `bun ${relative(process.cwd(), Bun.argv[1] ?? "solution.ts")}`;
+  const args = parseArgs(Bun.argv.slice(2));
 
-    if (args.has("1")) {
-      const res = options.problem_1_fn(options.problem_1_input_path, verbose);
-      console.log(`Problem 1 result is "${res}"`);
-    }
+  if (args.unknown.length > 0) {
+    console.error(`Unknown argument(s): ${args.unknown.join(", ")}\n`);
+    printHelp(cmd);
+    process.exitCode = 1;
+    return;
   }
 
-  if (options.problem_2_fn != null) {
-    if (args.has("2s")) {
-      const res = options.problem_2_fn(options.problem_2_sample_input_path, verbose);
-      console.log(`Problem 2 sample result is "${res}"`);
+  if (args.help || args.targets.length === 0) {
+    printHelp(cmd);
+    return;
+  }
+
+  for (const target of args.targets) {
+    const config = problems[target.problem];
+
+    if (config == null) {
+      console.warn(`Problem ${target.problem} is not implemented yet`);
+      continue;
     }
 
-    if (args.has("2")) {
-      const res = options.problem_2_fn(options.problem_2_input_path, verbose);
-      console.log(`Problem 2 result is "${res}"`);
-    }
+    runTarget(dir, target, config, args.verbose);
   }
 };

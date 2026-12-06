@@ -2,16 +2,12 @@ import { readFileSync } from "node:fs";
 import { runCli } from "../util/cli.ts";
 import assert from "node:assert";
 
-const INPUT_PATH = `${import.meta.dir}/input.txt`;
-const P1_SAMPLE_INPUT_PATH = `${import.meta.dir}/input.p1.sample.txt`;
-const P2_SAMPLE_INPUT_PATH = `${import.meta.dir}/input.p2.sample.txt`;
-
 const parseInput = (filename: string): string => {
   return readFileSync(filename).toString().trim();
 };
 
 // Problem 1
-const problem_1 = (inputPath: string, verbose: boolean): string => {
+const problem_1 = (inputPath: string, verbose: boolean): number => {
   const WAYPOINTS = "roygbv";
   const waypoints_index = new Map<string, number>(WAYPOINTS.split("").map((c, i) => [c, i]));
 
@@ -35,11 +31,11 @@ const problem_1 = (inputPath: string, verbose: boolean): string => {
     position += travel_distance;
   }
 
-  return position.toString();
+  return position;
 };
 
 // Problem 2
-const problem_2 = (inputPath: string, verbose: boolean): string => {
+const problem_2 = (inputPath: string, verbose: boolean): number => {
   const WAYPOINTS = "roygbv";
   const waypoints_index = new Map<string, number>(WAYPOINTS.split("").map((c, i) => [c, i]));
 
@@ -99,16 +95,7 @@ const problem_2 = (inputPath: string, verbose: boolean): string => {
     freq.set(max_waypoint, freq.get(max_waypoint)! - 1);
   }
 
-  return distance.toString();
+  return distance;
 };
 
-runCli({
-  problem_1_input_path: INPUT_PATH,
-  problem_1_sample_input_path: P1_SAMPLE_INPUT_PATH,
-
-  problem_2_input_path: INPUT_PATH,
-  problem_2_sample_input_path: P2_SAMPLE_INPUT_PATH,
-
-  problem_1_fn: problem_1,
-  problem_2_fn: problem_2,
-});
+runCli(import.meta.dir, { 1: problem_1, 2: problem_2 });
