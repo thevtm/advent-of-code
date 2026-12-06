@@ -11,7 +11,7 @@ const parseInput = (filename: string): string => {
 };
 
 // Problem 1
-export const problem_1 = (inputPath: string, verbose: boolean): number => {
+export const problem_1 = (inputPath: string, verbose = false): number => {
   const WAYPOINTS = "roygbv";
   const waypoints_index = new Map<string, number>(WAYPOINTS.split("").map((c, i) => [c, i]));
 
@@ -39,7 +39,7 @@ export const problem_1 = (inputPath: string, verbose: boolean): number => {
 };
 
 // Problem 2
-export const problem_2 = (inputPath: string, verbose: boolean): number => {
+export const problem_2 = (inputPath: string, verbose = false): number => {
   const WAYPOINTS = "roygbv";
   const waypoints_index = new Map<string, number>(WAYPOINTS.split("").map((c, i) => [c, i]));
 

@@ -14,7 +14,7 @@ const parseInput = (filename: string): number[] => {
 };
 
 // Problem 1
-export const problem_1 = (inputPath: string, verbose: boolean): number => {
+export const problem_1 = (inputPath: string, verbose = false): number => {
   const nums = parseInput(inputPath);
 
   const freq = new Map<number, number>();
@@ -38,7 +38,7 @@ export const problem_1 = (inputPath: string, verbose: boolean): number => {
 };
 
 // Problem 2
-export const problem_2 = (inputPath: string, verbose: boolean): number => {
+export const problem_2 = (inputPath: string, verbose = false): number => {
   const nums = parseInput(inputPath);
 
   const freq = new Map<number, number>();
