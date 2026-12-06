@@ -11,10 +11,17 @@ mise install
 bun install
 ```
 
-Put your puzzle input in `src/day-XX/input.txt` (git-ignored) and the puzzle's example in `input.sample.txt`, then pick what to run:
+Run a day by passing one or more targets:
 
 ```sh
 bun src/day-01/solution.ts 1s 1
 ```
 
-`1`/`2` run problem 1/2 on `input.txt`; `1s`/`2s` run them on `input.sample.txt`. Use `--help` to see all options.
+| Target | Runs |
+|---|---|
+| `1` | part 1 on the puzzle input |
+| `1s` | part 1 on the example |
+| `2` | part 2 on the puzzle input |
+| `2s` | part 2 on the example |
+
+Use `--help` to see all options.
