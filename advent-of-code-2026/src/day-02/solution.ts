@@ -1,17 +1,16 @@
-import { readFileSync } from "node:fs";
 import { log } from "../util/log.ts";
 import assert from "node:assert";
 
-const parseInput = (filename: string): string => {
-  return readFileSync(filename).toString().trim();
+const parseInput = (input: string): string => {
+  return input.trim();
 };
 
 // Problem 1
-export const problem_1 = (inputPath: string): number => {
+export const problem_1 = (input: string): number => {
   const WAYPOINTS = "roygbv";
   const waypoints_index = new Map<string, number>(WAYPOINTS.split("").map((c, i) => [c, i]));
 
-  const program = parseInput(inputPath);
+  const program = parseInput(input);
 
   let position = 0;
 
@@ -35,11 +34,11 @@ export const problem_1 = (inputPath: string): number => {
 };
 
 // Problem 2
-export const problem_2 = (inputPath: string): number => {
+export const problem_2 = (input: string): number => {
   const WAYPOINTS = "roygbv";
   const waypoints_index = new Map<string, number>(WAYPOINTS.split("").map((c, i) => [c, i]));
 
-  const program = parseInput(inputPath);
+  const program = parseInput(input);
 
   // Count instructions
   const freq = new Map<string, number>(WAYPOINTS.split("").map((el) => [el, 0]));

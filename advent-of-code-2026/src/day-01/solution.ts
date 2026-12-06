@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
 import { log } from "../util/log.ts";
 
-const parseInput = (filename: string): number[] => {
-  const lines = readFileSync(filename).toString().split("\n");
+const parseInput = (input: string): number[] => {
+  const lines = input.split("\n");
 
   // Last line is empty
   lines.pop();
@@ -11,8 +10,8 @@ const parseInput = (filename: string): number[] => {
 };
 
 // Problem 1
-export const problem_1 = (inputPath: string): number => {
-  const nums = parseInput(inputPath);
+export const problem_1 = (input: string): number => {
+  const nums = parseInput(input);
 
   const freq = new Map<number, number>();
 
@@ -35,8 +34,8 @@ export const problem_1 = (inputPath: string): number => {
 };
 
 // Problem 2
-export const problem_2 = (inputPath: string): number => {
-  const nums = parseInput(inputPath);
+export const problem_2 = (input: string): number => {
+  const nums = parseInput(input);
 
   const freq = new Map<number, number>();
 
