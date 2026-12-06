@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { INPUT_PATH, SAMPLE_INPUT_PATH, problem_1, problem_2 } from "./solution.ts";
+import { problem_1, problem_2 } from "./solution.ts";
+
+const INPUT_PATH = `${import.meta.dir}/input.txt`;
+const SAMPLE_INPUT_PATH = `${import.meta.dir}/input.sample.txt`;
 
 test("problem 1 sample", () => expect(problem_1(SAMPLE_INPUT_PATH)).toBe(186276));
 test("problem 1", () => expect(problem_1(INPUT_PATH)).toBe(43206436));

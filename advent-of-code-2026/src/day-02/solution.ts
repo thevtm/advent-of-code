@@ -1,17 +1,13 @@
 import { readFileSync } from "node:fs";
-import { runCli } from "../util/cli.ts";
+import { log } from "../util/log.ts";
 import assert from "node:assert";
-
-export const INPUT_PATH = `${import.meta.dir}/input.txt`;
-export const P1_SAMPLE_INPUT_PATH = `${import.meta.dir}/input.p1.sample.txt`;
-export const P2_SAMPLE_INPUT_PATH = `${import.meta.dir}/input.p2.sample.txt`;
 
 const parseInput = (filename: string): string => {
   return readFileSync(filename).toString().trim();
 };
 
 // Problem 1
-export const problem_1 = (inputPath: string, verbose = false): number => {
+export const problem_1 = (inputPath: string): number => {
   const WAYPOINTS = "roygbv";
   const waypoints_index = new Map<string, number>(WAYPOINTS.split("").map((c, i) => [c, i]));
 
@@ -30,7 +26,7 @@ export const problem_1 = (inputPath: string, verbose = false): number => {
         ? next_waypoint_index - position_index
         : 6 - (position_index - next_waypoint_index);
 
-    verbose && console.log(`position: ${position} next_waypoint: ${next_waypoint} travel_distance: ${travel_distance}`);
+    log(`position: ${position} next_waypoint: ${next_waypoint} travel_distance: ${travel_distance}`);
 
     position += travel_distance;
   }
@@ -39,7 +35,7 @@ export const problem_1 = (inputPath: string, verbose = false): number => {
 };
 
 // Problem 2
-export const problem_2 = (inputPath: string, verbose = false): number => {
+export const problem_2 = (inputPath: string): number => {
   const WAYPOINTS = "roygbv";
   const waypoints_index = new Map<string, number>(WAYPOINTS.split("").map((c, i) => [c, i]));
 
@@ -52,13 +48,13 @@ export const problem_2 = (inputPath: string, verbose = false): number => {
     freq.set(instruction, freq.get(instruction)! + 1);
   }
 
-  verbose && console.log("freq", freq);
+  log("freq", freq);
 
   let distance = 0;
   let position = "r";
 
   while (true) {
-    verbose && console.log(`position: ${position} distance: ${distance}`);
+    log(`position: ${position} distance: ${distance}`);
 
     const position_index = waypoints_index.get(position);
     assert(position_index !== undefined);
@@ -68,7 +64,7 @@ export const problem_2 = (inputPath: string, verbose = false): number => {
 
     for (const [instruction, count] of freq) {
       if (count === 0) {
-        verbose && console.log(`\tWe have no "${instruction}" anymore.`);
+        log(`\tWe have no "${instruction}" anymore.`);
         freq.delete(instruction);
         continue;
       }
@@ -88,11 +84,11 @@ export const problem_2 = (inputPath: string, verbose = false): number => {
     }
 
     if (max_waypoint === undefined) {
-      verbose && console.log("\tNo more instructions!");
+      log("\tNo more instructions!");
       break;
     }
 
-    verbose && console.log(`\tmax_waypoint: ${max_waypoint} max_waypoint_distance: ${max_waypoint_distance}`);
+    log(`\tmax_waypoint: ${max_waypoint} max_waypoint_distance: ${max_waypoint_distance}`);
 
     position = max_waypoint;
     distance += max_waypoint_distance;
@@ -101,10 +97,3 @@ export const problem_2 = (inputPath: string, verbose = false): number => {
 
   return distance;
 };
-
-if (import.meta.main) {
-  runCli({
-    1: { fn: problem_1, input: INPUT_PATH, sample: P1_SAMPLE_INPUT_PATH },
-    2: { fn: problem_2, input: INPUT_PATH, sample: P2_SAMPLE_INPUT_PATH },
-  });
-}

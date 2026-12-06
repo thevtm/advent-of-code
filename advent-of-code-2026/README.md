@@ -11,17 +11,16 @@ mise install
 bun install
 ```
 
-Run a day by passing one or more targets:
+Solutions are run through their tests, which check each part against the example and the puzzle input:
 
 ```sh
-bun src/day-01/solution.ts 1s 1
+bun test                                   # every day
+bun test src/day-01                        # one day
+bun test src/day-01 -t "problem 1 sample"  # one part
 ```
 
-| Target | Runs |
-|---|---|
-| `1` | part 1 on the puzzle input |
-| `1s` | part 1 on the example |
-| `2` | part 2 on the puzzle input |
-| `2s` | part 2 on the example |
+Set `DEBUG` to print the intermediate values a solution logs:
 
-Use `--help` to see all options.
+```sh
+DEBUG=1 bun test src/day-01 -t "problem 1 sample"
+```
