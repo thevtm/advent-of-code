@@ -2,29 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { problem_1, problem_2 } from "./solution.ts";
 
 const INPUT = await Bun.file(`${import.meta.dir}/input.txt`).text();
-
-const SAMPLE_INPUT = `57
-57
-55
-57
-76
-78
-57
-45
-43
-78
-43
-76
-43
-78
-57
-45
-57
-76
-43
-43
-76
-`;
+const SAMPLE_INPUT = await Bun.file(`${import.meta.dir}/input.sample.txt`).text();
 
 describe("problem 1", () => {
   test.each([
