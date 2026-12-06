@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { runCli } from "../util/cli.ts";
 
+export const INPUT_PATH = `${import.meta.dir}/input.txt`;
+export const SAMPLE_INPUT_PATH = `${import.meta.dir}/input.sample.txt`;
+
 const parseInput = (filename: string): number[] => {
   const lines = readFileSync(filename).toString().split("\n");
 
@@ -11,7 +14,7 @@ const parseInput = (filename: string): number[] => {
 };
 
 // Problem 1
-const problem_1 = (inputPath: string, verbose: boolean): number => {
+export const problem_1 = (inputPath: string, verbose: boolean): number => {
   const nums = parseInput(inputPath);
 
   const freq = new Map<number, number>();
@@ -35,7 +38,7 @@ const problem_1 = (inputPath: string, verbose: boolean): number => {
 };
 
 // Problem 2
-const problem_2 = (inputPath: string, verbose: boolean): number => {
+export const problem_2 = (inputPath: string, verbose: boolean): number => {
   const nums = parseInput(inputPath);
 
   const freq = new Map<number, number>();
@@ -58,4 +61,9 @@ const problem_2 = (inputPath: string, verbose: boolean): number => {
   return result;
 };
 
-runCli(import.meta.dir, { 1: problem_1, 2: problem_2 });
+if (import.meta.main) {
+  runCli({
+    1: { fn: problem_1, input: INPUT_PATH, sample: SAMPLE_INPUT_PATH },
+    2: { fn: problem_2, input: INPUT_PATH, sample: SAMPLE_INPUT_PATH },
+  });
+}

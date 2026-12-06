@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import { relative } from "node:path";
 import { formatDuration, timeIt } from "./time.ts";
 
 export type ProblemResult = string | number | bigint;
@@ -7,16 +7,13 @@ export type ProblemFn = (inputPath: string, verbose: boolean) => ProblemResult;
 
 export type ProblemNumber = 1 | 2;
 
-/** Either the solution function alone, or with input paths overriding the defaults. */
-export type ProblemConfig =
-  | ProblemFn
-  | {
-      fn: ProblemFn;
-      /** Real input path, relative to the solution dir. Default: `input.txt`. */
-      input?: string;
-      /** Sample input path, relative to the solution dir. Default: `input.pN.sample.txt`, falling back to `input.sample.txt`. */
-      sample?: string;
-    };
+export type ProblemConfig = {
+  fn: ProblemFn;
+  /** Path to the real input. */
+  input: string;
+  /** Path to the sample input. */
+  sample: string;
+};
 
 export type Problems = Partial<Record<ProblemNumber, ProblemConfig>>;
 
@@ -75,20 +72,9 @@ Examples:
   ${cmd} 2s -v`);
 };
 
-const resolveInputPath = (dir: string, problem: ProblemNumber, sample: boolean, config: ProblemConfig): string => {
-  const override = typeof config === "function" ? undefined : sample ? config.sample : config.input;
-  if (override != null) return resolve(dir, override);
-
-  if (!sample) return resolve(dir, "input.txt");
-
-  const perProblem = resolve(dir, `input.p${problem}.sample.txt`);
-  return existsSync(perProblem) ? perProblem : resolve(dir, "input.sample.txt");
-};
-
-const runTarget = (dir: string, target: Target, config: ProblemConfig, verbose: boolean): void => {
+const runTarget = (target: Target, config: ProblemConfig, verbose: boolean): void => {
   const label = `Problem ${target.problem}${target.sample ? " sample" : ""}`;
-  const fn = typeof config === "function" ? config : config.fn;
-  const inputPath = resolveInputPath(dir, target.problem, target.sample, config);
+  const inputPath = target.sample ? config.sample : config.input;
 
   if (!existsSync(inputPath)) {
     console.error(`${label}: input file not found: ${relative(process.cwd(), inputPath)}`);
@@ -96,16 +82,12 @@ const runTarget = (dir: string, target: Target, config: ProblemConfig, verbose: 
     return;
   }
 
-  const { result, elapsedNs } = timeIt(() => fn(inputPath, verbose));
+  const { result, elapsedNs } = timeIt(() => config.fn(inputPath, verbose));
   console.log(`${label} result is "${result}" (${formatDuration(elapsedNs)})`);
 };
 
-/**
- * Runs the solution's problems according to the command line arguments.
- *
- * @param dir The solution's directory, usually `import.meta.dir`. Input paths are resolved against it.
- */
-export const runCli = (dir: string, problems: Problems): void => {
+/** Runs the solution's problems according to the command line arguments. */
+export const runCli = (problems: Problems): void => {
   const cmd = `bun ${relative(process.cwd(), Bun.argv[1] ?? "solution.ts")}`;
   const args = parseArgs(Bun.argv.slice(2));
 
@@ -129,6 +111,6 @@ export const runCli = (dir: string, problems: Problems): void => {
       continue;
     }
 
-    runTarget(dir, target, config, args.verbose);
+    runTarget(target, config, args.verbose);
   }
 };
