@@ -4,9 +4,7 @@ import { problem_1, problem_2 } from "./solution.ts";
 const INPUT = await Bun.file(`${import.meta.dir}/input.txt`).text();
 
 describe("problem 1", () => {
-  test.each([
-    { input: "obbvb", expected: 16 },
-  ])("sample $input", ({ input, expected }) => {
+  test.each([{ input: "obbvb", expected: 16 }])("sample $input", ({ input, expected }) => {
     expect(problem_1(input)).toBe(expected);
   });
 

@@ -5,9 +5,7 @@ const INPUT = await Bun.file(`${import.meta.dir}/input.txt`).text();
 const SAMPLE_INPUT = await Bun.file(`${import.meta.dir}/input.sample.txt`).text();
 
 describe("problem 1", () => {
-  test.each([
-    { name: "example", input: SAMPLE_INPUT, expected: 186276 },
-  ])("sample $name", ({ input, expected }) => {
+  test.each([{ name: "example", input: SAMPLE_INPUT, expected: 186276 }])("sample $name", ({ input, expected }) => {
     expect(problem_1(input)).toBe(expected);
   });
 
@@ -17,9 +15,7 @@ describe("problem 1", () => {
 });
 
 describe("problem 2", () => {
-  test.each([
-    { name: "example", input: SAMPLE_INPUT, expected: 193050 },
-  ])("sample $name", ({ input, expected }) => {
+  test.each([{ name: "example", input: SAMPLE_INPUT, expected: 193050 }])("sample $name", ({ input, expected }) => {
     expect(problem_2(input)).toBe(expected);
   });
 

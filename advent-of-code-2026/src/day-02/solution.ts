@@ -1,5 +1,5 @@
-import { log } from "../util/log.ts";
 import assert from "node:assert";
+import { log } from "../util/log.ts";
 
 const parseInput = (input: string): string => {
   return input.trim();
@@ -58,7 +58,7 @@ export const problem_2 = (input: string): number => {
     const position_index = waypoints_index.get(position);
     assert(position_index !== undefined);
 
-    let max_waypoint: string | undefined = undefined;
+    let max_waypoint: string | undefined;
     let max_waypoint_distance: number = 0;
 
     for (const [instruction, count] of freq) {
