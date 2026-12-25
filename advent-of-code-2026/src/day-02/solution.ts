@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { log } from "../util/log.ts";
+import { log, log_dedent, log_indent } from "../util/log.ts";
 
 const parseInput = (input: string): string => {
   return input.trim();
@@ -25,7 +25,7 @@ export const problem_1 = (input: string): number => {
         ? next_waypoint_index - position_index
         : 6 - (position_index - next_waypoint_index);
 
-    log(`position: ${position} next_waypoint: ${next_waypoint} travel_distance: ${travel_distance}`);
+    log("travel", { position, next_waypoint, travel_distance });
 
     position += travel_distance;
   }
@@ -47,13 +47,14 @@ export const problem_2 = (input: string): number => {
     freq.set(instruction, freq.get(instruction)! + 1);
   }
 
-  log("freq", freq);
+  log("freq", { freq });
 
   let distance = 0;
   let position = "r";
 
   while (true) {
-    log(`position: ${position} distance: ${distance}`);
+    log("position", { position, distance });
+    log_indent();
 
     const position_index = waypoints_index.get(position);
     assert(position_index !== undefined);
@@ -63,7 +64,7 @@ export const problem_2 = (input: string): number => {
 
     for (const [instruction, count] of freq) {
       if (count === 0) {
-        log(`\tWe have no "${instruction}" anymore.`);
+        log("no instructions left", { instruction });
         freq.delete(instruction);
         continue;
       }
@@ -83,15 +84,18 @@ export const problem_2 = (input: string): number => {
     }
 
     if (max_waypoint === undefined) {
-      log("\tNo more instructions!");
+      log("no more instructions");
+      log_dedent();
       break;
     }
 
-    log(`\tmax_waypoint: ${max_waypoint} max_waypoint_distance: ${max_waypoint_distance}`);
+    log("max waypoint", { max_waypoint, max_waypoint_distance });
 
     position = max_waypoint;
     distance += max_waypoint_distance;
     freq.set(max_waypoint, freq.get(max_waypoint)! - 1);
+
+    log_dedent();
   }
 
   return distance;
