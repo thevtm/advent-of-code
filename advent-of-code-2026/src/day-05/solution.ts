@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { log } from "../util/log.ts";
+import { log, log_dedent, log_indent } from "../util/log.ts";
 
 const parse_input = (input: string): string[] => {
   return input.split(" ");
@@ -18,7 +18,7 @@ const make_digit_btn_fn = (btn_str: string) => {
 
   assert(Number.isFinite(btn_value));
 
-  log(`Parsed [A] btn_str: ${btn_str} value: ${btn_value}`);
+  log("parsed [A] btn", { btn_str, value: btn_value });
 
   return (val: number) => val * 10 + btn_value;
 };
@@ -36,7 +36,7 @@ const make_mult_btn_fn = (btn_str: string) => {
 
   assert(Number.isFinite(btn_value));
 
-  log(`Parsed [*A] btn_str: ${btn_str} value: ${btn_value}`);
+  log("parsed [*A] btn", { btn_str, value: btn_value });
 
   return (val: number) => val * btn_value;
 };
@@ -54,7 +54,7 @@ const make_div_btn_fn = (btn_str: string) => {
 
   assert(Number.isFinite(btn_value));
 
-  log(`Parsed [/A] btn_str: ${btn_str} value: ${btn_value}`);
+  log("parsed [/A] btn", { btn_str, value: btn_value });
 
   return (val: number) => Math.floor(val / btn_value);
 };
@@ -75,7 +75,7 @@ const make_replace_btn_fn = (btn_str: string) => {
   assert(from_digit.length === 1);
   assert(to_digit.length === 1);
 
-  log(`Parsed [A->B] btn_str: ${btn_str} from: ${from_digit} to: ${to_digit}`);
+  log("parsed [A->B] btn", { btn_str, from: from_digit, to: to_digit });
 
   return (val: number) => Number.parseInt(val.toString().replaceAll(from_digit, to_digit), 10);
 };
@@ -88,7 +88,7 @@ const make_oct_btn_fn = (btn_str: string) => {
 
   assert(regex_match !== null);
 
-  log(`Parsed [oct]`);
+  log("parsed [oct] btn", { btn_str });
 
   return (val: number) => Number.parseInt(val.toString(8), 10);
 };
@@ -101,7 +101,7 @@ const make_bksp_btn_fn = (btn_str: string) => {
 
   assert(regex_match !== null);
 
-  log(`Parsed [bksp]`);
+  log("parsed [bksp] btn", { btn_str });
 
   return (val: number) => Math.floor(val / 10);
 };
@@ -135,9 +135,11 @@ const parse_btn_fns = (btn_strs: string[]) => {
 export const problem_1 = (input: string): number => {
   const btn_strs = parse_input(input);
 
-  log(`input: "${input}" btn_strs: ${btn_strs}`);
+  log("input", { input, btn_strs });
 
   const btn_fns = parse_btn_fns(btn_strs);
+
+  log();
 
   const possible_nums = new Set<number>();
   let sum = 0;
@@ -151,7 +153,7 @@ export const problem_1 = (input: string): number => {
           possible_nums.add(num);
           sum += num;
 
-          log(`Found new num: ${num} sum: ${sum}`);
+          log("found new num", { num, sum });
         }
       }
     }
@@ -164,13 +166,17 @@ export const problem_1 = (input: string): number => {
 export const problem_2 = (input: string): number => {
   const btn_strs = parse_input(input);
 
-  log(`input: "${input}" btn_strs: ${btn_strs}`);
+  log("input", { input, btn_strs });
 
   const btn_fns = parse_btn_fns(btn_strs);
+
+  log();
 
   const seen_nums = new Set<number>([0]);
   const stack: number[] = [0];
   let sum = 0;
+
+  log_indent();
 
   while (stack.length > 0) {
     const num = stack.pop()!;
@@ -186,9 +192,11 @@ export const problem_2 = (input: string): number => {
       stack.push(new_num);
       sum += new_num;
 
-      log(`Found new_num: ${new_num} num: ${num}`);
+      log("found new num", { new_num, from: num, sum });
     }
   }
+
+  log_dedent();
 
   return sum;
 };
