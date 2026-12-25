@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { log } from "../util/log.ts";
+import { log, log_dedent, log_indent } from "../util/log.ts";
 
 const parseInput = (input: string): string[] => {
   const lines = input.split("\n");
@@ -14,7 +14,7 @@ export const problem_1 = (input: string): number => {
   const width = grid[0]!.length;
   const height = grid.length;
 
-  log(`width: ${width} height: ${height}`);
+  log("grid", { width, height });
   log();
 
   let square_count = 0;
@@ -27,20 +27,21 @@ export const problem_1 = (input: string): number => {
 
       if (top_left === ".") continue;
 
-      log(`i: ${i} j: ${j}`);
+      log("cell", { i, j });
+      log_indent();
 
       const max_width = width - i;
       const max_height = height - j;
       const max_size = Math.min(max_width, max_height);
 
-      log(`\tmax_width: ${max_width} max_height: ${max_height} max_size: ${max_size}`);
+      log("max", { max_width, max_height, max_size });
 
       for (let size = 1; size < max_size; size++) {
         const top_right = grid[j]?.[i + size];
         const bottom_left = grid[j + size]?.[i];
         const bottom_right = grid[j + size]?.[i + size];
 
-        log(`\tsize: ${size} top_right: ${top_right} bottom_left: ${bottom_left} bottom_right: ${bottom_right}`);
+        log("size", { size, top_right, bottom_left, bottom_right });
 
         assert(top_right !== undefined);
         assert(bottom_left !== undefined);
@@ -50,9 +51,12 @@ export const problem_1 = (input: string): number => {
 
         square_count++;
 
-        log(`\t\tsquare_count: ${square_count}`);
+        log_indent();
+        log("square_count", { square_count });
+        log_dedent();
       }
 
+      log_dedent();
       log();
     }
   }
@@ -67,7 +71,7 @@ export const problem_2 = (input: string): number => {
   const width = grid[0]!.length;
   const height = grid.length;
 
-  log(`width: ${width} height: ${height}`);
+  log("grid", { width, height });
   log();
 
   let square_count = 0;
@@ -80,13 +84,14 @@ export const problem_2 = (input: string): number => {
 
       if (top_left === ".") continue;
 
-      log(`i: ${i} j: ${j}`);
+      log("cell", { i, j });
+      log_indent();
 
       const max_width = width;
       const max_height = height - j;
       const max_size = Math.min(max_width, max_height);
 
-      log(`\tmax_width: ${max_width} max_height: ${max_height} max_size: ${max_size}`);
+      log("max", { max_width, max_height, max_size });
 
       for (let size = 1; size < max_size; size++) {
         const max_rotations = size;
@@ -96,9 +101,7 @@ export const problem_2 = (input: string): number => {
           const bottom_left = grid[j + size - rotation]?.[i - rotation];
           const bottom_right = grid[j + size]?.[i - rotation + (size - rotation)];
 
-          log(
-            `\tsize: ${size} rotation: ${rotation} top_right: ${top_right} bottom_left: ${bottom_left} bottom_right: ${bottom_right}`,
-          );
+          log("size", { size, rotation, top_right, bottom_left, bottom_right });
 
           if (top_right === undefined || bottom_left === undefined || bottom_right === undefined) continue;
 
@@ -106,10 +109,13 @@ export const problem_2 = (input: string): number => {
 
           square_count++;
 
-          log(`\t\tsquare_count: ${square_count}`);
+          log_indent();
+          log("square_count", { square_count });
+          log_dedent();
         }
       }
 
+      log_dedent();
       log();
     }
   }
