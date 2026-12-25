@@ -1,4 +1,4 @@
-import { log } from "../util/log.ts";
+import { log, log_dedent, log_indent } from "../util/log.ts";
 
 const parseInput = (input: string): string[] => {
   const lines = input.split("\n");
@@ -13,7 +13,8 @@ export const problem_1 = (input: string): number => {
   let instructions_count = 0;
 
   for (const bar_code of bar_codes) {
-    log(`bar_code: ${bar_code}`);
+    log("bar_code", { bar_code });
+    log_indent();
 
     PatternLength: for (let pattern_length = 1; pattern_length <= bar_code.length; pattern_length++) {
       if (pattern_length < bar_code.length) {
@@ -27,20 +28,22 @@ export const problem_1 = (input: string): number => {
           }
 
           if (it < bar_code.length) {
-            log(`\tpattern_length: ${pattern_length} pattern_index: ${pi} last_character: ${lc} not a match`);
+            log("not a match", { pattern_length, pattern_index: pi, last_character: lc });
             continue PatternLength;
           }
         }
       }
 
-      log(`\tpattern_length: ${pattern_length} matches`);
+      log("match", { pattern_length });
 
       instructions_count += pattern_length;
 
-      log(`\tinstruction_count: ${instructions_count}`);
+      log("instructions", { instructions_count });
 
       break;
     }
+
+    log_dedent();
   }
 
   return instructions_count;
@@ -51,6 +54,9 @@ export const problem_2 = (input: string): number => {
   const bar_code = parseInput(input).join("").replaceAll("\n", "").trim();
 
   let instructions_count = 0;
+
+  log("bar_code", { bar_code });
+  log_indent();
 
   PatternLength: for (let pattern_length = 1; pattern_length <= bar_code.length; pattern_length++) {
     if (pattern_length < bar_code.length) {
@@ -64,20 +70,22 @@ export const problem_2 = (input: string): number => {
         }
 
         if (it < bar_code.length) {
-          log(`\tpattern_length: ${pattern_length} pattern_index: ${pi} last_character: ${lc} not a match`);
+          log("not a match", { pattern_length, pattern_index: pi, last_character: lc });
           continue PatternLength;
         }
       }
     }
 
-    log(`\tpattern_length: ${pattern_length} matches`);
+    log("match", { pattern_length });
 
     instructions_count += pattern_length;
 
-    log(`\tinstruction_count: ${instructions_count}`);
+    log("instructions", { instructions_count });
 
     break;
   }
+
+  log_dedent();
 
   return instructions_count;
 };
