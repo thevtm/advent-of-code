@@ -20,15 +20,15 @@ export const problem_1 = (input: string): number => {
     freq.set(num, cur + 1);
   }
 
-  log(freq);
+  log("freq", { freq });
 
   const freq_sorted = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]);
 
-  log(freq_sorted);
+  log("freq_sorted", { freq_sorted });
 
   const result = freq_sorted.slice(0, 3).reduce((acc, f) => acc * f[0], 1);
 
-  log(result);
+  log("result", { result });
 
   return result;
 };
@@ -44,15 +44,15 @@ export const problem_2 = (input: string): number => {
     freq.set(num, cur + 1);
   }
 
-  log(freq);
+  log("freq", { freq });
 
   const freq_sorted = Array.from(freq.entries()).sort((a, b) => a[1] - b[1]);
 
-  log(freq_sorted);
+  log("freq_sorted", { freq_sorted });
 
   const result = freq_sorted.slice(0, 3).reduce((acc, f) => acc * f[0], 1);
 
-  log(result);
+  log("result", { result });
 
   return result;
 };
