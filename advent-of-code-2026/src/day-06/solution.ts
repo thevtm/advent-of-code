@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { log, log_dedent, log_indent } from "../util/log.ts";
+import { log } from "../util/log.ts";
 
 const parse_input = (input: string): Map<number, Set<number>> => {
   const lines = input.split("\n");
